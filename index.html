@@ -43,11 +43,11 @@
           <strong id="total-capacity">0</strong>
           <span class="summary-note">Sold suite allocations</span>
         </article>
-        <article class="summary-card">
+        <button id="distributed-summary" class="summary-card summary-action" type="button" aria-haspopup="dialog" aria-controls="distribution-dialog">
           <span class="summary-label">Distributed</span>
           <strong id="total-distributed">0</strong>
           <span class="summary-note">Across all locations</span>
-        </article>
+        </button>
         <article class="summary-card">
           <span class="summary-label">Remaining</span>
           <strong id="total-remaining">0</strong>
@@ -56,9 +56,9 @@
         <article class="summary-card entrance-summary">
           <label class="summary-label" for="entrance-select">Location</label>
           <select id="entrance-select" aria-label="Choose location">
-            <option value="entrance1">North Wing Party Deck</option>
-            <option value="entrance2">South Wing Party Deck</option>
-            <option value="entrance3">South Wing Elevator</option>
+            <option value="entrance1">North Wing Party Deck Entrance</option>
+            <option value="entrance2">South Wing Party Deck Entrance</option>
+            <option value="entrance3">South Wing Elevator Entrance</option>
           </select>
           <span class="summary-note">New wristbands are counted here</span>
         </article>
@@ -84,22 +84,14 @@
         <div id="suite-grid" class="suite-grid" aria-live="polite"></div>
       </section>
 
-      <section id="manager-panel" class="manager-panel" aria-labelledby="manager-heading" hidden>
-        <div class="section-heading manager-heading">
+      <dialog id="manager-controls-dialog" class="manager-dialog manager-controls-dialog" aria-labelledby="manager-heading">
+        <div class="dialog-heading">
           <div>
             <p class="eyebrow">EVENT CONTROLS</p>
             <h2 id="manager-heading">Manager controls</h2>
           </div>
-          <button id="manager-close-button" class="button button-outline" type="button">Close</button>
+          <button id="manager-close-button" class="button button-outline dialog-close-button" type="button" aria-label="Close manager controls" title="Close">×</button>
         </div>
-
-        <div class="manager-overview">
-          <div class="manager-card">
-            <h3>Wristbands distributed at each location</h3>
-            <div id="entrance-totals" class="entrance-totals"></div>
-          </div>
-        </div>
-
         <div class="manager-card suite-settings-card">
           <h3>Suite sale and wristband settings</h3>
           <p>Entering an owner marks a suite Sold; leaving the owner blank marks it Not sold. Not sold suites cannot issue wristbands. Lowering an allocation below the issued count keeps the count and blocks further issues until it is within the new limit.</p>
@@ -127,25 +119,47 @@
           </div>
           <button id="reset-button" class="button button-danger" type="button">Reset all suites</button>
         </div>
-      </section>
+      </dialog>
+
+      <dialog id="distribution-dialog" class="manager-dialog distribution-dialog" aria-labelledby="distribution-heading">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">EVENT TOTALS</p>
+            <h2 id="distribution-heading">Distribution by location</h2>
+          </div>
+          <button id="distribution-close-button" class="button button-outline dialog-close-button" type="button" aria-label="Close distribution totals" title="Close">×</button>
+        </div>
+        <div id="entrance-totals" class="entrance-totals"></div>
+      </dialog>
+
+      <dialog id="manager-pin-dialog" class="manager-dialog manager-pin-dialog" aria-labelledby="manager-pin-heading">
+        <form id="pin-form" method="dialog">
+          <div class="pin-dialog-heading">
+            <div class="dialog-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <rect x="5" y="10" width="14" height="11" rx="2"></rect>
+                <path d="M8 10V7a4 4 0 1 1 8 0v3"></path>
+                <circle cx="12" cy="15" r="1"></circle>
+                <path d="M12 16v2"></path>
+              </svg>
+            </div>
+            <div>
+              <p class="eyebrow">MANAGER CONTROLS</p>
+              <h2 id="manager-pin-heading">Manager access</h2>
+            </div>
+          </div>
+          <p class="pin-description">Enter your manager PIN to edit suite settings or reset wristband counts.</p>
+          <label for="manager-pin">Manager PIN</label>
+          <input id="manager-pin" type="password" inputmode="numeric" autocomplete="off" required>
+          <p id="pin-error" class="field-error" role="alert"></p>
+          <div class="dialog-actions">
+            <button id="pin-cancel" class="button button-outline" type="button">Cancel</button>
+            <button class="button button-primary" type="submit">Continue</button>
+          </div>
+        </form>
+      </dialog>
     </main>
 
-    <dialog id="manager-dialog" class="manager-dialog" aria-labelledby="manager-pin-heading">
-      <form id="pin-form" method="dialog">
-        <div class="dialog-icon" aria-hidden="true">⌑</div>
-        <p class="eyebrow">RESTRICTED CONTROLS</p>
-        <h2 id="manager-pin-heading">Manager access</h2>
-        <p>Enter the event manager PIN to open suite settings and reset controls.</p>
-        <label for="manager-pin">Manager PIN</label>
-        <input id="manager-pin" type="password" inputmode="numeric" autocomplete="off" required>
-        <p id="pin-error" class="field-error" role="alert"></p>
-        <div class="dialog-actions">
-          <button id="pin-cancel" class="button button-outline" type="button">Cancel</button>
-          <button class="button button-primary" type="submit">Continue</button>
-        </div>
-      </form>
-    </dialog>
-
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="toast-container" class="toast-container" role="status" aria-live="polite" aria-relevant="additions"></div>
   </body>
 </html>

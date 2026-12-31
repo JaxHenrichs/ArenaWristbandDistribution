@@ -21,17 +21,20 @@ const EVENT_ID = "bloomington-arena-wristbands";
 const DEMO_MODE = new URLSearchParams(window.location.search).get("demo") === "1";
 const suiteNumbers = Array.from({ length: SUITE_COUNT }, (_, index) => FIRST_SUITE + index);
 const entranceLabels = {
-  entrance1: "North Wing Party Deck",
-  entrance2: "South Wing Party Deck",
-  entrance3: "South Wing Elevator"
+  entrance1: "North Wing Party Deck Entrance",
+  entrance2: "South Wing Party Deck Entrance",
+  entrance3: "South Wing Elevator Entrance"
 };
 
 const elements = {
   managerAccess: document.querySelector("#manager-access-button"),
   managerClose: document.querySelector("#manager-close-button"),
-  managerDialog: document.querySelector("#manager-dialog"),
-  managerPanel: document.querySelector("#manager-panel"),
+  managerControlsDialog: document.querySelector("#manager-controls-dialog"),
+  managerPinDialog: document.querySelector("#manager-pin-dialog"),
   connection: document.querySelector("#connection-status"),
+  distributedSummary: document.querySelector("#distributed-summary"),
+  distributionClose: document.querySelector("#distribution-close-button"),
+  distributionDialog: document.querySelector("#distribution-dialog"),
   demoNotice: document.querySelector("#demo-notice"),
   entranceSelect: document.querySelector("#entrance-select"),
   entranceTotals: document.querySelector("#entrance-totals"),
@@ -50,7 +53,7 @@ const elements = {
   suiteSettingsOwner: document.querySelector("#suite-settings-owner"),
   suiteSettingsSubmit: document.querySelector("#suite-settings-submit"),
   suiteSettingsSuite: document.querySelector("#suite-settings-suite"),
-  toast: document.querySelector("#toast"),
+  toastContainer: document.querySelector("#toast-container"),
   totalCapacity: document.querySelector("#total-capacity"),
   totalDistributed: document.querySelector("#total-distributed"),
   totalRemaining: document.querySelector("#total-remaining")
@@ -63,7 +66,6 @@ let dataValid = true;
 let globalBusy = false;
 let managerOpen = false;
 const busySuites = new Set();
-let toastTimeout;
 
 function displaySuite(suiteNumber) {
   const suite = inventory[String(suiteNumber)];
@@ -263,11 +265,16 @@ function renderSuiteButtonsWhenStatusChanges() {
 }
 
 function announce(message, isError = false) {
-  window.clearTimeout(toastTimeout);
-  elements.toast.textContent = message;
-  elements.toast.classList.toggle("is-error", isError);
-  elements.toast.classList.add("is-visible");
-  toastTimeout = window.setTimeout(() => elements.toast.classList.remove("is-visible"), 3200);
+  const toast = document.createElement("div");
+  toast.className = `toast${isError ? " is-error" : ""}`;
+  toast.textContent = message;
+  elements.toastContainer.append(toast);
+  window.requestAnimationFrame(() => toast.classList.add("is-visible"));
+  window.setTimeout(() => {
+    toast.classList.remove("is-visible");
+    toast.addEventListener("transitionend", () => toast.remove(), { once: true });
+    window.setTimeout(() => toast.remove(), 200);
+  }, 3000);
 }
 
 function reportError(message, error) {
@@ -452,19 +459,24 @@ function openManagerDialog() {
     announce("Manager access is unavailable until inventory is connected and valid.", true);
     return;
   }
+  if (managerOpen) {
+    elements.managerControlsDialog.showModal();
+    return;
+  }
   elements.pinError.textContent = "";
   elements.pinInput.value = "";
-  elements.managerDialog.showModal();
+  elements.managerPinDialog.showModal();
   elements.pinInput.focus();
 }
 
 elements.managerAccess.addEventListener("click", openManagerDialog);
-elements.managerClose.addEventListener("click", () => {
+elements.managerClose.addEventListener("click", () => elements.managerControlsDialog.close());
+elements.managerControlsDialog.addEventListener("close", () => {
   managerOpen = false;
-  elements.managerPanel.hidden = true;
-  elements.managerAccess.textContent = "Manager access";
   render();
 });
+elements.distributedSummary.addEventListener("click", () => elements.distributionDialog.showModal());
+elements.distributionClose.addEventListener("click", () => elements.distributionDialog.close());
 elements.pinForm.addEventListener("submit", (event) => {
   event.preventDefault();
   if (elements.pinInput.value !== MANAGER_PIN) {
@@ -473,13 +485,11 @@ elements.pinForm.addEventListener("submit", (event) => {
     return;
   }
   managerOpen = true;
-  elements.managerPanel.hidden = false;
-  elements.managerAccess.textContent = "Manager access";
-  elements.managerDialog.close();
-  elements.managerPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+  elements.managerPinDialog.close();
+  elements.managerControlsDialog.showModal();
   render();
 });
-document.querySelector("#pin-cancel").addEventListener("click", () => elements.managerDialog.close());
+document.querySelector("#pin-cancel").addEventListener("click", () => elements.managerPinDialog.close());
 elements.entranceSelect.addEventListener("change", render);
 elements.soldOnlyCheckbox.addEventListener("change", renderSuites);
 elements.suiteSettingsSuite.addEventListener("change", loadSuiteSettings);
