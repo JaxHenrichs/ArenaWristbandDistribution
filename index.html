@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ed1c24">
+    <meta name="description" content="Live wristband inventory for Bloomington Arena suites and usher locations.">
+    <title>Bloomington Arena Wristband Tracker</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-logo" src="./assets/bloomington-city-logo.png" alt="">
+        <div>
+          <p class="eyebrow">BLOOMINGTON ARENA</p>
+          <h1>Wristband Tracker</h1>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="mode-badge" class="mode-badge" hidden></span>
+        <span id="connection-status" class="connection-status" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          Connecting…
+        </span>
+        <button id="manager-access-button" class="button button-outline" type="button">Manager access</button>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <section id="demo-notice" class="demo-notice" hidden>
+        Demo mode — changes are temporary, isolated to this tab, and never reach Firebase.
+      </section>
+      <section id="inventory-error-notice" class="inventory-error-notice" role="alert" hidden>
+        Inventory is unavailable or invalid. Distribution and manager actions are disabled; check the Firebase connection,
+        database rules, and suite records.
+      </section>
+
+      <section class="summary-grid" aria-label="Event totals">
+        <article class="summary-card">
+          <span class="summary-label">Total capacity</span>
+          <strong id="total-capacity">0</strong>
+          <span class="summary-note">Sold suite allocations</span>
+        </article>
+        <article class="summary-card">
+          <span class="summary-label">Distributed</span>
+          <strong id="total-distributed">0</strong>
+          <span class="summary-note">Across all locations</span>
+        </article>
+        <article class="summary-card">
+          <span class="summary-label">Remaining</span>
+          <strong id="total-remaining">0</strong>
+          <span class="summary-note">Ready to distribute</span>
+        </article>
+        <article class="summary-card entrance-summary">
+          <label class="summary-label" for="entrance-select">Location</label>
+          <select id="entrance-select" aria-label="Choose location">
+            <option value="entrance1">North Wing Party Deck</option>
+            <option value="entrance2">South Wing Party Deck</option>
+            <option value="entrance3">South Wing Elevator</option>
+          </select>
+          <span class="summary-note">New wristbands are counted here</span>
+        </article>
+      </section>
+
+      <section class="suite-section" aria-labelledby="suite-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">LIVE INVENTORY</p>
+            <h2 id="suite-heading">Suite distribution</h2>
+          </div>
+          <div class="suite-heading-actions">
+            <label class="sold-only-filter">
+              <input id="sold-only-checkbox" type="checkbox" checked aria-controls="suite-grid">
+              <span>Show sold suites only?</span>
+            </label>
+            <span id="suite-count-label" class="section-meta">0 suites sold</span>
+          </div>
+        </div>
+        <p id="suite-empty-state" class="suite-empty-state" hidden>
+          No sold suites to display. Check with a manager if a suite should be available.
+        </p>
+        <div id="suite-grid" class="suite-grid" aria-live="polite"></div>
+      </section>
+
+      <section id="manager-panel" class="manager-panel" aria-labelledby="manager-heading" hidden>
+        <div class="section-heading manager-heading">
+          <div>
+            <p class="eyebrow">EVENT CONTROLS</p>
+            <h2 id="manager-heading">Manager controls</h2>
+          </div>
+          <button id="manager-close-button" class="button button-outline" type="button">Close</button>
+        </div>
+
+        <div class="manager-overview">
+          <div class="manager-card">
+            <h3>Wristbands distributed at each location</h3>
+            <div id="entrance-totals" class="entrance-totals"></div>
+          </div>
+        </div>
+
+        <div class="manager-card suite-settings-card">
+          <h3>Suite sale and wristband settings</h3>
+          <p>Entering an owner marks a suite Sold; leaving the owner blank marks it Not sold. Not sold suites cannot issue wristbands. Lowering an allocation below the issued count keeps the count and blocks further issues until it is within the new limit.</p>
+          <form id="suite-settings-form" class="suite-settings-form">
+            <label>
+              Suite
+              <select id="suite-settings-suite"></select>
+            </label>
+            <label>
+              Owner name 
+              <input id="suite-settings-owner" type="text" maxlength="80" autocomplete="off" placeholder="Leave blank for Not sold">
+            </label>
+            <label>
+              Wristband allocation (default 24)
+              <input id="suite-settings-capacity" type="number" min="0" step="1" required>
+            </label>
+            <button id="suite-settings-submit" class="button button-primary" type="submit">Save suite settings</button>
+          </form>
+        </div>
+
+        <div class="reset-row">
+          <div>
+            <strong>Reset event inventory</strong>
+            <p>Set every location count in all 24 suites back to zero. Sale status, allocation, and owner are kept.</p>
+          </div>
+          <button id="reset-button" class="button button-danger" type="button">Reset all suites</button>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="manager-dialog" class="manager-dialog" aria-labelledby="manager-pin-heading">
+      <form id="pin-form" method="dialog">
+        <div class="dialog-icon" aria-hidden="true">⌑</div>
+        <p class="eyebrow">RESTRICTED CONTROLS</p>
+        <h2 id="manager-pin-heading">Manager access</h2>
+        <p>Enter the event manager PIN to open suite settings and reset controls.</p>
+        <label for="manager-pin">Manager PIN</label>
+        <input id="manager-pin" type="password" inputmode="numeric" autocomplete="off" required>
+        <p id="pin-error" class="field-error" role="alert"></p>
+        <div class="dialog-actions">
+          <button id="pin-cancel" class="button button-outline" type="button">Cancel</button>
+          <button class="button button-primary" type="submit">Continue</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
