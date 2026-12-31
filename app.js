@@ -9,7 +9,6 @@ import {
   emptySuite,
   isValidSuite,
   normalizeSuiteSettings,
-  resetSuite,
   setSuiteSettings,
   suiteCapacity,
   suiteIsSold,
@@ -577,37 +576,28 @@ elements.suiteSettingsForm.addEventListener("submit", async (event) => {
 elements.resetButton.addEventListener("click", async () => {
   if (!canOperate() || !managerOpen) return;
   const confirmed = window.confirm(
-    `Are you sure you want to reset wristband counts for all ${SUITE_COUNT} suites to zero?\n\nThis cannot be undone. Suite owners and allocations will stay unchanged.`
+    `This permanently deletes all data under this event, including suite counts, owner names, and allocations. Other Firebase data will not be affected.\n\nThe page will show blank suites; reloading recreates the empty suite records. This cannot be undone.\n\nAre you sure you want to wipe all event data?`
   );
   if (!confirmed) return;
   globalBusy = true;
   render();
   try {
     if (DEMO_MODE) {
-      inventory = Object.fromEntries(
-        suiteNumbers.map((suiteNumber) => [
-          String(suiteNumber),
-          resetSuite(inventory[String(suiteNumber)] || emptySuite())
-        ])
-      );
+      inventory = createInitialSuites();
     } else {
-      const { ref, runTransaction } = await firebaseDatabaseApi();
-      const results = await Promise.all(
-        suiteNumbers.map((suiteNumber) =>
-          runTransaction(
-            ref(window.arenaDatabase, `events/${EVENT_ID}/suites/${suiteNumber}`),
-            (current) => resetSuite(suiteFromSnapshot(current)),
-            { applyLocally: false }
-          )
-        )
-      );
-      if (results.some((result) => !result.committed)) {
-        throw new Error("Reset may be incomplete. Review the suite counts on the main screen before trying again.");
-      }
+      const { ref, remove } = await firebaseDatabaseApi();
+      await remove(ref(window.arenaDatabase, `events/${EVENT_ID}`));
+      inventory = createInitialSuites();
+      dataValid = true;
     }
-    announce("All wristband counts have been reset to zero.");
+    loadSuiteSettings();
+    announce(
+      DEMO_MODE
+        ? "Demo inventory has been wiped."
+        : "All stored event data has been deleted. Reload to recreate blank suite records."
+    );
   } catch (error) {
-    reportError(error.message || "Could not reset event inventory.", error);
+    reportError(error.message || "Could not wipe event data.", error);
   } finally {
     globalBusy = false;
     render();

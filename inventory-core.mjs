@@ -110,10 +110,3 @@ export function setSuiteSettings(current, settings) {
     ownerName
   });
 }
-
-export function resetSuite(current) {
-  const suite = current === null ? emptySuite() : current;
-  const normalized = normalizeSuiteSettings(suite);
-  if (!normalized) return undefined;
-  return { ...normalized, entrance1: 0, entrance2: 0, entrance3: 0 };
-}

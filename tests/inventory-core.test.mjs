@@ -10,7 +10,6 @@ import {
   emptySuite,
   isValidSuite,
   normalizeSuiteSettings,
-  resetSuite,
   setSuiteSettings,
   suiteCapacity,
   suiteIsSold,
@@ -148,23 +147,4 @@ test("owner assignment controls sale status and count increases", () => {
   });
   assert.equal(assigned.ownerName, "Jordan Smith");
   assert.equal(adjustEntrance(assigned, "entrance1", 1).entrance1, 1);
-});
-
-test("resetting a suite clears counts while keeping its sale settings", () => {
-  assert.deepEqual(resetSuite({
-    entrance1: 8,
-    entrance2: 6,
-    entrance3: 4,
-    isSold: true,
-    capacity: 10,
-    ownerName: "Jordan Smith"
-  }), {
-    entrance1: 0,
-    entrance2: 0,
-    entrance3: 0,
-    isSold: true,
-    capacity: 10,
-    ownerName: "Jordan Smith"
-  });
-  assert.deepEqual(resetSuite(null), emptySuite());
 });

@@ -104,7 +104,7 @@
           </div>
         </div>
         <p id="suite-empty-state" class="suite-empty-state" hidden>
-          No sold suites to display. Check with a manager if a suite should be available.
+          No sold suites to display. Check with the box office if a suite should be available.
         </p>
         <div id="suite-grid" class="suite-grid" aria-live="polite"></div>
       </section>
@@ -119,7 +119,7 @@
         </div>
         <div class="manager-card suite-settings-card">
           <h3>Suite sale and wristband settings</h3>
-          <p>Entering an owner marks a suite Sold; leaving the owner blank marks it Not sold. Not sold suites cannot issue wristbands. Lowering an allocation below the issued count keeps the count and blocks further issues until it is within the new limit.</p>
+          <p>Enter an owner to sell the suite and distribute wristbands for it. Enter a blank owner to close suite, and not allow wristbands to be distributed. 
           <form id="suite-settings-form" class="suite-settings-form">
             <label>
               Suite
@@ -127,7 +127,7 @@
             </label>
             <label>
               Owner name 
-              <input id="suite-settings-owner" type="text" maxlength="80" autocomplete="off" placeholder="Leave blank for Not sold">
+              <input id="suite-settings-owner" type="text" maxlength="80" autocomplete="off" placeholder="Leave blank to close!">
             </label>
             <label>
               Wristband allocation (default 24)
@@ -139,10 +139,10 @@
 
         <div class="reset-row">
           <div>
-            <strong>Reset event inventory</strong>
-            <p>Set every location count in all 24 suites back to zero. Sale status, allocation, and owner are kept.</p>
+            <strong>Reset event</strong>
+            <p>Danger!!!! Deletes everything and starts from scratch.</p>
           </div>
-          <button id="reset-button" class="button button-danger" type="button">Reset all suites</button>
+          <button id="reset-button" class="button button-danger" type="button">Wipe event data</button>
         </div>
       </dialog>
 
@@ -173,7 +173,7 @@
               <h2 id="manager-pin-heading">Manager access</h2>
             </div>
           </div>
-          <p class="pin-description">Enter your manager PIN to edit suite settings or reset wristband counts.</p>
+          <p class="pin-description">Enter your manager PIN to edit suite settings or wipe event data.</p>
           <label for="manager-pin">Manager PIN</label>
           <input id="manager-pin" type="password" inputmode="numeric" autocomplete="off" required>
           <p id="pin-error" class="field-error" role="alert"></p>
