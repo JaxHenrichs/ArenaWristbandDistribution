@@ -10,14 +10,14 @@ Open `index.html?demo=1` from a local static server, for example:
 python -m http.server 8000
 ```
 
-Then visit `http://localhost:8000/?demo=1`. Demo mode has no Firebase connection, keeps its data in memory in that tab only, and resets when the tab reloads. It does not write to browser storage or production inventory. The manager PIN is `1234` until changed in `firebase-config.js`.
+Then visit `http://localhost:8000/?demo=1`. Enter the page password `arena` (case-insensitive) to open the tracker. Demo mode has no Firebase connection, keeps its inventory in memory in that tab only, and resets when the tab reloads. The manager PIN is `101` until changed in `firebase-config.js`.
 
 ## Configure Firebase for production
 
 1. Create a Firebase project at [Firebase Console](https://console.firebase.google.com/).
 2. In **Project settings → General**, add a **Web app**. Copy its Firebase web configuration.
 3. In `firebase-config.js`, replace the `YOUR_...` placeholders with the web app values, including the exact Realtime Database URL shown in Firebase Console. Keep the keys named `apiKey`, `authDomain`, `databaseURL`, `projectId`, and `appId`.
-4. Change `MANAGER_PIN` in that file to an event-specific PIN. Avoid putting a personal or reused PIN there.
+4. Change `PAGE_PASSWORD` and `MANAGER_PIN` in that file if you want different interface passwords. Avoid putting a personal or reused PIN there.
 5. In **Build → Realtime Database**, create a database. Choose the database region before creating it; use that database's URL as `databaseURL`.
 6. In the Realtime Database **Rules** tab, publish these rules:
 
@@ -42,9 +42,9 @@ The database contains `/events/bloomington-arena-wristbands/suites/1` through `/
 
 The Bloomington setup uses a separate event path from the previous numbered-suite setup. Existing data under `/events/arena-wristbands` is not migrated or changed automatically.
 
-## Manager PIN and security limits
+## Interface passwords and security limits
 
-There are no usher accounts. The manager PIN only hides the manager panel in the browser. `firebase-config.js` and the PIN are downloaded by every visitor, so this PIN is **not authentication**. The rules above allow public access to this event's data and do not enforce roles or inventory limits. Anyone can call the public database API or edit the page. Do not store sensitive information here. For manager-only access, Firebase Authentication plus role-based rules (or a trusted server) is required.
+There are no usher accounts. The page password is requested every time the page loads and is case-insensitive; the manager PIN opens manager controls. Both only hide parts of the interface in the browser. `firebase-config.js` and both passwords are downloaded by every visitor, so neither password is authentication or database security. The rules above allow public access to this event's data and do not enforce roles or inventory limits. Anyone can call the public database API or edit the page. Do not store sensitive information here. For actual access control, Firebase Authentication plus role-based rules (or a trusted server) is required.
 
 Firebase web config values are public identifiers, not server secrets. Never add a service-account key or other private credential to this static site.
 

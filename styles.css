@@ -639,7 +639,7 @@ h1 {
   backdrop-filter: blur(2px);
 }
 
-.manager-pin-dialog form {
+.access-dialog form {
   display: grid;
   gap: 15px;
 }
@@ -694,10 +694,14 @@ h1 {
   line-height: 1.5;
 }
 
-.manager-pin-dialog input {
+.access-dialog input {
   min-height: 48px;
   font-size: 18px;
   letter-spacing: 0.2em;
+}
+
+.access-dialog > form > .button {
+  width: 100%;
 }
 
 .field-error {

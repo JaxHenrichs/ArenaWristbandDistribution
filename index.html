@@ -10,6 +10,31 @@
     <script type="module" src="./app.js"></script>
   </head>
   <body>
+    <dialog id="page-access-dialog" class="manager-dialog access-dialog" aria-labelledby="page-access-heading">
+      <form id="page-password-form">
+        <div class="pin-dialog-heading">
+          <div class="dialog-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false">
+              <rect x="5" y="10" width="14" height="11" rx="2"></rect>
+              <path d="M8 10V7a4 4 0 1 1 8 0v3"></path>
+              <circle cx="12" cy="15" r="1"></circle>
+              <path d="M12 16v2"></path>
+            </svg>
+          </div>
+          <div>
+            <p class="eyebrow">BLOOMINGTON ARENA</p>
+            <h2 id="page-access-heading">Wristband tracker</h2>
+          </div>
+        </div>
+        <p class="pin-description">Enter the event password to continue.</p>
+        <label for="page-password">Event password</label>
+        <input id="page-password" type="password" autocomplete="current-password" required>
+        <p id="page-password-error" class="field-error" role="alert"></p>
+        <button class="button button-primary" type="submit">Continue</button>
+      </form>
+    </dialog>
+
+    <div id="app-shell" hidden>
     <header class="topbar">
       <div class="brand">
         <img class="brand-logo" src="./assets/bloomington-city-logo.png" alt="">
@@ -132,7 +157,7 @@
         <div id="entrance-totals" class="entrance-totals"></div>
       </dialog>
 
-      <dialog id="manager-pin-dialog" class="manager-dialog manager-pin-dialog" aria-labelledby="manager-pin-heading">
+      <dialog id="manager-pin-dialog" class="manager-dialog access-dialog" aria-labelledby="manager-pin-heading">
         <form id="pin-form" method="dialog">
           <div class="pin-dialog-heading">
             <div class="dialog-icon" aria-hidden="true">
@@ -161,5 +186,6 @@
     </main>
 
     <div id="toast-container" class="toast-container" role="status" aria-live="polite" aria-relevant="additions"></div>
+    </div>
   </body>
 </html>

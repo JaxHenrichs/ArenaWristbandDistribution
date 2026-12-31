@@ -7,5 +7,6 @@ export const firebaseConfig = {
   appId: "1:241234918268:web:41ccab3464c734f47d02f9"
 };
 
-// This only hides manager controls in the browser; it is not database security.
-export const MANAGER_PIN = "1234";
+// These client-side passwords only hide the interface; they are not database security.
+export const PAGE_PASSWORD = "arena";
+export const MANAGER_PIN = "101";

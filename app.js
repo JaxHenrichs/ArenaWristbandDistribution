@@ -1,4 +1,4 @@
-import { MANAGER_PIN, firebaseConfig } from "./firebase-config.js";
+import { MANAGER_PIN, PAGE_PASSWORD, firebaseConfig } from "./firebase-config.js";
 import {
   ENTRANCES,
   FIRST_SUITE,
@@ -25,8 +25,18 @@ const entranceLabels = {
   entrance2: "South Wing Party Deck Entrance",
   entrance3: "South Wing Elevator Entrance"
 };
+const entrancePromptLabels = {
+  entrance1: "North Wing Party Deck",
+  entrance2: "South Wing Party Deck",
+  entrance3: "South Wing Elevator"
+};
 
 const elements = {
+  appShell: document.querySelector("#app-shell"),
+  pageAccessDialog: document.querySelector("#page-access-dialog"),
+  pagePasswordError: document.querySelector("#page-password-error"),
+  pagePasswordForm: document.querySelector("#page-password-form"),
+  pagePasswordInput: document.querySelector("#page-password"),
   managerAccess: document.querySelector("#manager-access-button"),
   managerClose: document.querySelector("#manager-close-button"),
   managerControlsDialog: document.querySelector("#manager-controls-dialog"),
@@ -65,6 +75,7 @@ let databaseReady = DEMO_MODE;
 let dataValid = true;
 let globalBusy = false;
 let managerOpen = false;
+let appStarted = false;
 const busySuites = new Set();
 
 function displaySuite(suiteNumber) {
@@ -180,7 +191,7 @@ function renderSuites() {
       undoIcon.append(undoPath);
       undoButton.append(undoIcon);
       undoButton.addEventListener("click", () => {
-        const entrance = entranceLabels[elements.entranceSelect.value];
+        const entrance = entrancePromptLabels[elements.entranceSelect.value];
         if (window.confirm(`Undo one wristband from Suite ${suiteNumber} at your location (${entrance})?`)) {
           changeCount(suiteNumber, -1);
         }
@@ -218,6 +229,18 @@ function renderManager() {
 
 function canOperate() {
   return connected && databaseReady && dataValid && !globalBusy;
+}
+
+function startApp() {
+  if (appStarted) return;
+  appStarted = true;
+  elements.appShell.hidden = false;
+  elements.pageAccessDialog.close();
+  elements.modeBadge.hidden = !DEMO_MODE;
+  elements.modeBadge.textContent = "DEMO";
+  elements.demoNotice.hidden = !DEMO_MODE;
+  render();
+  if (!DEMO_MODE) connectFirebase();
 }
 
 function updateConnectionStatus() {
@@ -493,6 +516,16 @@ document.querySelector("#pin-cancel").addEventListener("click", () => elements.m
 elements.entranceSelect.addEventListener("change", render);
 elements.soldOnlyCheckbox.addEventListener("change", renderSuites);
 elements.suiteSettingsSuite.addEventListener("change", loadSuiteSettings);
+elements.pagePasswordForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (elements.pagePasswordInput.value.trim().toLowerCase() !== PAGE_PASSWORD.toLowerCase()) {
+    elements.pagePasswordError.textContent = "That password is not correct.";
+    elements.pagePasswordInput.select();
+    return;
+  }
+  elements.pagePasswordError.textContent = "";
+  startApp();
+});
 
 function loadSuiteSettings() {
   const suite = displaySuite(Number(elements.suiteSettingsSuite.value));
@@ -589,12 +622,5 @@ for (const suiteNumber of suiteNumbers) {
 }
 loadSuiteSettings();
 
-elements.modeBadge.hidden = !DEMO_MODE;
-elements.modeBadge.textContent = "DEMO";
-elements.demoNotice.hidden = !DEMO_MODE;
-if (DEMO_MODE) {
-  render();
-} else {
-  render();
-  connectFirebase();
-}
+elements.pageAccessDialog.showModal();
+elements.pagePasswordInput.focus();
